@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12324f">
+  <title>早稲田マリン</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a id="back" class="back" href="#/">‹ 戻る</a>
+    <h1 id="title">早稲田マリン</h1>
+  </header>
+
+  <!-- 仮データのあいだだけ表示する帯。ログインを作ったら消す -->
+  <div class="samplebar">
+    <span>仮データを表示中</span>
+    <label>表示する権限
+      <select id="role">
+        <option>一般</option>
+        <option>幹部</option>
+      </select>
+    </label>
+  </div>
+
+  <main id="main"></main>
+
+  <nav class="tabbar" aria-label="主な画面">
+    <a href="#/" data-tab="home">ホーム</a>
+    <a href="#/calendar" data-tab="calendar">予定表</a>
+    <a href="#/search" data-tab="search">検索</a>
+  </nav>
+
+  <!-- 読み込む順番に意味があります。app.js は必ず最後 -->
+  <script src="js/util.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/members.js"></script>
+  <script src="js/maintenance.js"></script>
+  <script src="js/equipment.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/boats.js"></script>
+  <script src="js/docs.js"></script>
+  <script src="js/notices.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
