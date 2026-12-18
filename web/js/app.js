@@ -15,6 +15,7 @@ const SCREENS = {
 
 const roleSelect = document.getElementById('role');
 let lastScreen = null;
+let currentData = null; // 今表示しているデータ。ボタンが押されたときに使う
 
 // "#/boats/1110" → ['boats', '1110']
 function currentRoute() {
@@ -58,7 +59,8 @@ function loginScreen(message = '') {
   };
 }
 
-async function render() {
+// options.keepPosition が true なら、スクロール位置を動かさない（保存したあとなど）
+async function render(options = {}) {
   const main = document.getElementById('main');
   document.querySelector('.samplebar').hidden = !isSampleMode();
   if (!isLoggedIn()) return loginScreen();
@@ -66,7 +68,8 @@ async function render() {
 
   try {
     if (!main.innerHTML) main.innerHTML = '<p class="empty">読み込み中…</p>';
-    const data = await loadData();
+    const data = await loadData({ force: options.force === true });
+    currentData = data;
     const [name, ...args] = currentRoute();
     const id = Object.keys(SCREENS).includes(name) ? name : '';
     const screen = SCREENS[id](data, args);
@@ -81,13 +84,14 @@ async function render() {
     main.innerHTML = screen.html;
     if (screen.mount) screen.mount();
     // カレンダーの中で日付を押したときは、見ている位置を動かさない
-    if (!(screen.keepScroll && lastScreen === id)) scrollTo(0, 0);
+    const samePlace = (screen.keepScroll || options.keepPosition === true) && lastScreen === id;
+    if (!samePlace) scrollTo(0, 0);
     lastScreen = id;
   } catch (error) {
     console.error(error);
     if (!isLoggedIn()) return loginScreen(error.message);
     main.innerHTML = `<p class="empty">${esc(error instanceof ApiError ? error.message : 'データを表示できませんでした。')}</p>
-      <button class="button" type="button" onclick="render()">もう一度読み込む</button>`;
+      <button class="button" type="button" onclick="render({ force: true })">もう一度読み込む</button>`;
   }
 }
 
@@ -98,10 +102,18 @@ function accountFooter() {
     <button type="button" class="linklike" onclick="if (confirm('ログアウトしますか？')) { logout(); render(); }">ログアウト</button></p>`;
 }
 
-roleSelect.onchange = render;
-addEventListener('hashchange', render);
+roleSelect.onchange = () => render();
+addEventListener('hashchange', () => render());
+
+// 画面の中のボタン（data-action を持つもの）が押されたら、ACTIONS の処理を呼ぶ
+document.getElementById('main').addEventListener('click', event => {
+  const target = event.target.closest('[data-action]');
+  if (!target || !ACTIONS[target.dataset.action] || !currentData) return;
+  event.preventDefault();
+  ACTIONS[target.dataset.action](target.dataset, currentData);
+});
 // アプリに戻ってきたときに、古いデータなら読み直す
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') render();
+  if (document.visibilityState === 'visible') render({ keepPosition: true });
 });
 render();

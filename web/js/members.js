@@ -7,6 +7,7 @@ const RANK_COLORS = {
   '認定スキッパー': 'green',
   'インストラクター': 'purple',
 };
+const RANKS = Object.keys(RANK_COLORS);
 
 // OBかどうか。期が「OB」、60期以前、または現役終了年の翌年1月1日を過ぎた人
 function isOB(member, data) {
@@ -45,12 +46,37 @@ function membersScreen(data, [selected]) {
     body = (term ? `<p class="sub">${esc(term.現役終了年)}年いっぱいまで現役</p>` : '')
       + memberList(data.メンバー.filter(m => m.期 === current && !isOB(m, data)));
   }
-  return { title: 'メンバー', html: tabs(names.map(n => [n, link('members', n)]), current) + body };
+  return {
+    title: 'メンバー',
+    html: tabs(names.map(n => [n, link('members', n)]), current)
+      + addButton('member-add', '＋ メンバーを追加', { term: current }) + body,
+  };
 }
 
 function memberList(rows) {
   return list(rows, m => `
     <div class="row"><span><span class="name">${esc(m.名前)}</span>${m.役職 ? ` <span class="sub">${esc(m.役職)}</span>` : ''}</span>
-      ${badge(m.認定 || '未認定', RANK_COLORS[m.認定] || '')}</div>
+      <span class="right">${badge(m.認定 || '未認定', RANK_COLORS[m.認定] || '')}${actionButton('member-edit', '編集', { id: m.ID })}</span></div>
     ${m.備考 ? `<p class="sub pre">${esc(m.備考)}</p>` : ''}`, 'メンバーはまだ登録されていません。');
 }
+
+function memberForm(data, member) {
+  const terms = [...uniqueValues(data.メンバー, '期'), ...data.期.map(k => k.期), 'OB'];
+  openForm({
+    title: member.ID ? `${member.名前}さんを編集` : 'メンバーを追加',
+    values: member,
+    fields: [
+      { name: '名前', required: true },
+      { name: '期', required: true, suggest: terms, help: '例: 63期。60期以前で期が分からない人は OB' },
+      { name: '認定', type: 'select', options: RANKS, required: true, value: '未認定' },
+      { name: '役職', help: '幹事長、会計など。なければ空欄' },
+      { name: '備考', type: 'textarea' },
+    ],
+    onSubmit: values => saveRecord('メンバー', { ...values, ID: member.ID }),
+    onDelete: member.ID && (() => removeRecord('メンバー', member.ID)),
+    deleteMessage: `${member.名前}さんをメンバーから削除しますか？`,
+  });
+}
+
+ACTIONS['member-add'] = (d, data) => memberForm(data, { 期: d.term === 'OB' ? 'OB' : d.term });
+ACTIONS['member-edit'] = (d, data) => memberForm(data, data.メンバー.find(m => m.ID === d.id) || {});
