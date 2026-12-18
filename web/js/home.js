@@ -6,7 +6,7 @@ function homeScreen(data) {
 
   const next = data.予定.filter(y => y.日付 >= today).sort((a, b) => compareDate(a.日付, b.日付))[0];
   const openTasks = data.整備.filter(s => s.状態 !== 'Done');
-  const boatNames = data.艇.map(t => String(t.艇名));
+  const boatNames = managedBoats(data).map(t => String(t.艇名));
   const openBoatTasks = openTasks.filter(s => boatNames.includes(String(s.対象))).length;
   const out = data.備品持出.filter(k => !k.返却日).length;
 

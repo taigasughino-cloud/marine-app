@@ -1,9 +1,21 @@
 // 船管理: 艇ごとのタブ。本体とセールの状態、その艇が対象の整備項目
+
+// 船管理画面に出す艇（艇シートの「船管理」がTRUE）
+function managedBoats(data) {
+  return data.艇.filter(t => isTrue(t.船管理));
+}
+
+// 練習ログの使用艇の選択肢（艇シートの「配艇」がTRUE）。ステップ3の入力画面で使う
+function fleetBoats(data) {
+  return data.艇.filter(t => isTrue(t.配艇)).map(t => String(t.艇名));
+}
+
 function boatsScreen(data, [selected]) {
+  const boats = managedBoats(data);
   // 艇名はシートから数字で届くことがあるので、文字にそろえて比べる
-  const names = data.艇.map(t => String(t.艇名));
+  const names = boats.map(t => String(t.艇名));
   const current = names.includes(selected) ? selected : names[0];
-  const boat = data.艇.find(t => String(t.艇名) === current);
+  const boat = boats.find(t => String(t.艇名) === current);
   if (!boat) return { title: '船管理', html: '<p class="empty">艇はまだ登録されていません。</p>' };
 
   const tasks = sortTasks(data.整備.filter(s => String(s.対象) === current));
