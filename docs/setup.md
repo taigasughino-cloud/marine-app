@@ -136,7 +136,7 @@ refer の `移行用` フォルダにあるCSVを、「早稲田マリン アプ
 
 GitHubのリポジトリの Settings → Pages で、Source を「Deploy from a branch」、Branch を「main」「/(root)」にして Save。
 
-数分後に https://taigasughino-cloud.github.io/marine-app/web/ で開けます。ログイン画面が出て、一般用・幹部用のパスコードでそれぞれ入れれば完了です。
+数分後に https://waseda-marine.github.io/marine-app/web/ で開けます。ログイン画面が出て、一般用・幹部用のパスコードでそれぞれ入れれば完了です。
 
 ---
 

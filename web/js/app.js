@@ -117,3 +117,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') render({ keepPosition: true });
 });
 render();
+
+// ホーム画面に置いたときに使う仕組み（sw.js）を登録する。https で開いたときだけ動く
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
