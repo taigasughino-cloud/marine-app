@@ -3,7 +3,7 @@
 // API_URL が空のあいだは「仮データ」で動く（ブラウザの中だけで読み書きし、再読み込みで元に戻る）。
 // Apps Script をデプロイしたら、そのURL（https://script.google.com/macros/s/…/exec）をここに入れる。
 // このURLは公開されても問題ない（パスコードがないとデータは返らない）。
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyLq2DphX4noF_ck622KVMM0zfLN1O8DQhiPVlq76JhJHQN8qTdgneMMdvhx5v1a7Sd/exec';
 
 const TOKEN_KEY = 'marine-token';
 const ROLE_KEY = 'marine-role';
