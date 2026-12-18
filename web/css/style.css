@@ -136,6 +136,11 @@ dd { margin: 0 0 8px; white-space: pre-wrap; }
   font-size: 10px; line-height: 1.5; text-align: center; white-space: nowrap; overflow: hidden;
 }
 .log { margin-top: 12px; }
+.tally { margin-top: 8px; font-size: 14px; }
+.attend { width: 100%; border-collapse: collapse; font-size: 15px; }
+.attend th, .attend td { padding: 6px 4px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.attend th { font-weight: 400; white-space: nowrap; }
+.attend td:nth-child(2) { width: 3em; }
 
 /* ---- 資料 ---- */
 .crumbs { font-size: 14px; margin-bottom: 12px; }

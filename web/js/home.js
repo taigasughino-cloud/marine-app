@@ -5,17 +5,18 @@ function homeScreen(data) {
     .filter(n => isTrue(n.バナー表示) && (!n.掲載終了日 || n.掲載終了日 >= today));
 
   const next = data.予定.filter(y => y.日付 >= today).sort((a, b) => compareDate(a.日付, b.日付))[0];
-  const openTasks = data.整備.filter(s => s.状態 !== 'Done').length;
-  const low = data.備品.filter(isLowStock).length;
-  const openRepairs = data['破損・修理'].filter(r => r.ステータス !== '修理完了').length;
+  const openTasks = data.整備.filter(s => s.状態 !== 'Done');
+  const boatNames = data.艇.map(t => String(t.艇名));
+  const openBoatTasks = openTasks.filter(s => boatNames.includes(String(s.対象))).length;
+  const out = data.備品持出.filter(k => !k.返却日).length;
 
   // [アドレス, 名前, 補足]
   const tiles = [
-    ['members', 'メンバー', `現役 ${data.メンバー.length}人`],
-    ['maintenance', '整備', `未完了 ${openTasks}件`],
-    ['equipment', '備品', low ? `残りわずか ${low}件` : `${data.備品.length}件`],
+    ['members', 'メンバー', `現役 ${activeMembers(data).length}人`],
+    ['maintenance', '整備', `未完了 ${openTasks.length}件`],
+    ['equipment', '備品', out ? `持出中 ${out}件` : `${data.備品.length}件`],
     ['calendar', '予定表', next ? `次は ${shortDate(next.日付)}` : '今後の予定なし'],
-    ['boats', '船管理', `未完了の修理 ${openRepairs}件`],
+    ['boats', '船管理', `艇の未完了の整備 ${openBoatTasks}件`],
     ['docs', '資料', `${data.資料.length}件`],
     ['notices', 'お知らせ', `${data.お知らせ.length}件`],
     ['search', '検索', 'まとめて探す'],

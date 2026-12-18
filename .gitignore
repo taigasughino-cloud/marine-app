@@ -1,2 +1,4 @@
-# 参考データ（refer）。部員の個人情報を含むため、公開リポジトリには載せない
+# 参考データ（refer）。部員の実名などを含むため、公開リポジトリには載せない
 /refer_docs&sheets/
+/refer_docs_sheets/
+/refer/

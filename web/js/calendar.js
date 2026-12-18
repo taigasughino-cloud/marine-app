@@ -1,4 +1,4 @@
-// 予定表: 月カレンダーと、押した日の予定・練習ログ
+// 予定表: 月カレンダーと、押した日の予定・出欠・練習ログ
 
 // カテゴリごとの [色, カレンダーのマスに出す短い名前]
 const EVENT_TYPES = {
@@ -8,6 +8,9 @@ const EVENT_TYPES = {
   '整備': ['orange', '整備'],
   '合宿': ['green', '合宿'],
 };
+const ANSWER_COLORS = { '○': 'green', '△': 'orange', '×': 'red' };
+// 練習ログの項目。ログブックと同じ名前・順番
+const LOG_FIELDS = ['活動日', '活動種別', '記入者', '参加者', '使用艇', '活動内容', 'トラブルの有無', '認定制度', '報告事項', '一言'];
 
 function eventType(category) {
   return EVENT_TYPES[category] || ['', category];
@@ -47,25 +50,40 @@ function calendarScreen(data, [month, day]) {
         <a href="${link('calendar', otherMonth(1))}">次の月 ›</a>
       </div>
       <div class="cal">${cells.join('')}</div>
-      ${day ? dayDetail(data, day) : '<p class="empty">日付を押すと、その日の予定と練習ログが出ます。</p>'}`,
+      ${day ? dayDetail(data, day) : '<p class="empty">日付を押すと、その日の予定・出欠・練習ログが出ます。</p>'}`,
   };
 }
 
 function dayDetail(data, day) {
   const events = data.予定.filter(e => e.日付 === day);
-  const logs = data.練習ログ.filter(l => l.日付 === day);
+  const logs = data.練習ログ.filter(l => l.活動日 === day);
   const video = data.動画フォルダ.find(v => v.日付 === day);
   return `
     <h2>${esc(shortDate(day))}</h2>
     ${list(events, e => `
       <div class="row"><span class="name">${esc(e.タイトル)}</span>${badge(e.カテゴリ, eventType(e.カテゴリ)[0])}</div>
       ${e.開始 ? `<p class="sub">${esc(e.開始)}〜${esc(e.終了)}</p>` : ''}
-      ${e.メモ ? `<p class="pre">${esc(e.メモ)}</p>` : ''}`, 'この日の予定はありません。')}
+      ${e.メモ ? `<p class="pre">${esc(e.メモ)}</p>` : ''}
+      ${attendance(data, e)}`, 'この日の予定はありません。')}
     ${video ? `<p>${outLink(video.フォルダURL, 'この日の動画フォルダを開く', 'button')}</p>` : ''}
     ${logs.map(l => `<div class="card log">
       <p class="name">練習ログ</p>
-      <p class="sub">${esc(l.カテゴリ)} ・ ${esc(l.風向)} ${esc(l.風速)} ・ ${String(l.参加者).split('、').filter(Boolean).length}人参加</p>
+      <p class="sub">${esc(l.活動種別)} ・ 記入者 ${esc(l.記入者)} ・ ${String(l.参加者).split('、').filter(Boolean).length}人参加</p>
       <details><summary>くわしく見る</summary><dl>
-        ${['参加者', '練習内容', '反省・申し送り', '記入者'].map(c => `<dt>${c}</dt><dd>${esc(l[c])}</dd>`).join('')}
+        ${LOG_FIELDS.map(c => `<dt>${c}</dt><dd>${esc(c === '活動日' ? shortDate(l[c]) : l[c]) || '—'}</dd>`).join('')}
       </dl></details></div>`).join('')}`;
+}
+
+// 出欠: 現役メンバー全員を並べ、回答がない人は空欄にする
+function attendance(data, event) {
+  const answers = data.出欠.filter(a => a.予定ID === event.ID);
+  const rows = activeMembers(data).map(m => ({ member: m, answer: answers.find(a => a.名前 === m.名前) }));
+  const count = mark => rows.filter(r => r.answer && r.answer.回答 === mark).length;
+  const missing = rows.filter(r => !r.answer || !r.answer.回答).length;
+  return `
+    <p class="tally">${['○', '△', '×'].map(mark => `${badge(mark, ANSWER_COLORS[mark])} ${count(mark)}人`).join('　')}　未回答 ${missing}人</p>
+    <details><summary>出欠を見る</summary><table class="attend">${rows.map(({ member, answer }) => `<tr>
+      <th>${esc(member.名前)}</th>
+      <td>${answer && answer.回答 ? badge(answer.回答, ANSWER_COLORS[answer.回答]) : ''}</td>
+      <td class="sub">${answer ? esc(answer.メモ) : ''}</td></tr>`).join('')}</table></details>`;
 }

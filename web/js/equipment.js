@@ -1,10 +1,4 @@
 // 備品: 検索と絞り込みができる一覧
-
-// 消耗品で、数量が「アラート数量」以下なら true
-function isLowStock(item) {
-  return isTrue(item.消耗品) && item.アラート数量 !== '' && Number(item.数量) <= Number(item.アラート数量);
-}
-
 function equipmentScreen(data) {
   const options = column => '<option value="">すべて</option>'
     + uniqueValues(data.備品, column).map(v => `<option>${esc(v)}</option>`).join('');
@@ -39,11 +33,12 @@ function equipmentItem(b, data) {
   const history = data.備品持出.filter(k => k.備品ID === b.ID)
     .sort((x, y) => compareDate(y.持出日, x.持出日));
   const out = history.filter(k => !k.返却日);
+  const tasks = data.整備.filter(s => s.起票元 === b.ID && s.状態 !== 'Done');
   return `
-    <div class="row"><span class="name">${esc(b.品名)}</span>
-      ${isLowStock(b) ? badge(`残りわずか ${b.数量}`, 'red') : badge(`数量 ${b.数量}`)}</div>
-    <p class="sub">${[b.カテゴリ, b.保管場所, b.状態].filter(Boolean).map(esc).join(' ・ ')}</p>
+    <div class="row"><span class="name">${esc(b.品名)}</span>${badge(`数量 ${b.数量}`)}</div>
+    <p class="sub">${[b.カテゴリ, b.保管場所, b.状態 && `状態 ${b.状態}`].filter(Boolean).map(esc).join(' ・ ')}</p>
     ${out.map(k => `<p>${badge('持出中', 'orange')} ${esc(k.持出者)} ${esc(shortDate(k.持出日))}から</p>`).join('')}
+    ${tasks.map(s => `<p><a href="${link('maintenance', 'すべて', '備品')}">${badge(s.状態, TASK_COLORS[s.状態])} 整備: ${esc(s.項目)}</a></p>`).join('')}
     ${b.備考 ? `<p class="sub pre">${esc(b.備考)}</p>` : ''}
     ${b.写真URL ? outLink(b.写真URL, '写真を見る') : ''}
     ${history.length ? `<details><summary>持出の記録（${history.length}件）</summary>${history.map(k => `
