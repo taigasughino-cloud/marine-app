@@ -25,19 +25,54 @@ function currentRoute() {
   }
 }
 
+function setHeader(title, showBack, backHref = '#/') {
+  document.getElementById('title').textContent = title;
+  const back = document.getElementById('back');
+  back.hidden = !showBack;
+  back.href = backHref;
+}
+
+function loginScreen(message = '') {
+  setHeader('早稲田マリン', false);
+  document.querySelector('.tabbar').hidden = true;
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <form id="login" class="card">
+      <h2>ログイン</h2>
+      <p class="sub">部員用のパスコードを入力してください。一度入れると、この端末では次回から自動で入れます。</p>
+      <label>パスコード<input id="passcode" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert">${esc(message)}</p>
+      <button class="button" type="submit">ログイン</button>
+    </form>`;
+  document.getElementById('login').onsubmit = async event => {
+    event.preventDefault();
+    const button = event.target.querySelector('button');
+    button.disabled = true;
+    try {
+      await login(document.getElementById('passcode').value);
+      render();
+    } catch (error) {
+      document.getElementById('login-error').textContent = error.message;
+      button.disabled = false;
+    }
+  };
+}
+
 async function render() {
   const main = document.getElementById('main');
+  document.querySelector('.samplebar').hidden = !isSampleMode();
+  if (!isLoggedIn()) return loginScreen();
+  document.querySelector('.tabbar').hidden = false;
+
   try {
-    const data = await loadData(roleSelect.value);
+    if (!main.innerHTML) main.innerHTML = '<p class="empty">読み込み中…</p>';
+    const data = await loadData();
     const [name, ...args] = currentRoute();
     const id = Object.keys(SCREENS).includes(name) ? name : '';
     const screen = SCREENS[id](data, args);
 
-    document.getElementById('title').textContent = screen.title;
+    setHeader(screen.title, Boolean(id), screen.back || '#/');
     document.title = id ? `${screen.title}｜早稲田マリン` : '早稲田マリン';
-    const back = document.getElementById('back');
-    back.hidden = !id;
-    back.href = screen.back || '#/';
     document.querySelectorAll('.tabbar a').forEach(a => {
       if (a.dataset.tab === (id || 'home')) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -50,10 +85,23 @@ async function render() {
     lastScreen = id;
   } catch (error) {
     console.error(error);
-    main.innerHTML = '<p class="empty">データを表示できませんでした。ページを読み込み直してください。</p>';
+    if (!isLoggedIn()) return loginScreen(error.message);
+    main.innerHTML = `<p class="empty">${esc(error instanceof ApiError ? error.message : 'データを表示できませんでした。')}</p>
+      <button class="button" type="button" onclick="render()">もう一度読み込む</button>`;
   }
+}
+
+// 画面の下に出す、ログイン中の権限とログアウト
+function accountFooter() {
+  if (isSampleMode()) return '';
+  return `<p class="sub account">${esc(currentRole())}でログイン中・
+    <button type="button" class="linklike" onclick="if (confirm('ログアウトしますか？')) { logout(); render(); }">ログアウト</button></p>`;
 }
 
 roleSelect.onchange = render;
 addEventListener('hashchange', render);
+// アプリに戻ってきたときに、古いデータなら読み直す
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') render();
+});
 render();

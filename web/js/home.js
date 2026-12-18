@@ -33,6 +33,7 @@ function homeScreen(data) {
       <nav class="tiles" aria-label="メニュー">${tiles.map(([id, name, info]) =>
         `<a href="#/${id}"><span class="name">${name}</span><br><span class="sub">${esc(info)}</span></a>`).join('')}</nav>
       <h2>リンク集</h2>
-      <div class="links">${links.map(l => outLink(l.URL, l.表示名)).join('')}</div>`,
+      <div class="links">${links.map(l => outLink(l.URL, l.表示名)).join('')}</div>
+      ${accountFooter()}`,
   };
 }

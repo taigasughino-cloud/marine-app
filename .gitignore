@@ -2,3 +2,6 @@
 /refer_docs&sheets/
 /refer_docs_sheets/
 /refer/
+
+# clasp のログイン情報（ホームフォルダに作られるが、念のため）
+.clasprc.json
